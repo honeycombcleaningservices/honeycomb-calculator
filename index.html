@@ -128,9 +128,10 @@
     .rt-extra { display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding:6px 8px 0 8px; }
     .rt-btn { background:rgba(0,0,0,0.25); border:1px solid white; color:white; padding:3px 6px; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer; }
     .rt-btn.active { background:rgba(76,175,80,0.6); }
-    .rt-footer { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 8px; background:rgba(49,108,208,0.85); }
+    .rt-footer { display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:6px 8px; background:rgba(49,108,208,0.85); }
     .rt-time { font-weight:700; font-size:13px; }
     .rt-excl { display:flex; align-items:center; gap:4px; font-size:11px; cursor:pointer; background:rgba(255,255,255,0.2); padding:3px 6px; border-radius:4px; white-space:nowrap; }
+    .rt-time { line-height:1.2; }
     .rt-excl input { width:14px; height:14px; accent-color:white; }
     @media (max-width:480px) { .room-tile, .rt-content { min-height:130px; } .rt-name { font-size:12px; } .rt-time { font-size:12px; } .rt-excl { font-size:10px; } }
   </style>
