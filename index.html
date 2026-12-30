@@ -96,6 +96,7 @@
     @media (min-width:680px) { .avail-grid { grid-template-columns:1fr 1fr; } }
     .avail-card { background:#fff; border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); border:1px solid #dde2e0; border-left:6px solid var(--day-color,#375182); display:flex; flex-direction:column; gap:7px; }
     .avail-card.too-short { opacity:0.72; }
+    .avail-card.fits { background:#f0fdf4; border-color:#86efac; border-left-color:#16a34a; }
     .avail-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .avail-day-pill { display:inline-block; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:800; text-transform:uppercase; color:#fff; background:var(--day-color,#375182); }
     .avail-freq-pill { font-size:11px; font-weight:800; padding:3px 10px; border-radius:99px; background:#fef3c7; color:#92400e; }
@@ -264,6 +265,7 @@
           <button type="button" class="avail-chip active" onclick="setAvailFilter('all', this)">All Slots</button>
           <button type="button" class="avail-chip" onclick="setAvailFilter('Weekly', this)">Weekly</button>
           <button type="button" class="avail-chip" onclick="setAvailFilter('Fortnightly', this)">Fortnightly</button>
+          <button type="button" class="avail-chip" onclick="setAvailFilter('Four-weekly', this)">4-Weekly</button>
         </div>
         <div class="avail-grid" id="availGrid"><div class="empty-state">Loading current availability…</div></div>
       </div>
@@ -703,7 +705,7 @@
           : '';
         const color = DAY_COLORS[s.day] || '#375182';
         return `
-          <div class="avail-card ${estMins > 0 && !fits ? 'too-short' : ''}" style="--day-color:${color};">
+          <div class="avail-card ${fits ? 'fits' : (estMins > 0 ? 'too-short' : '')}" style="--day-color:${color};">
             <div class="avail-card-top">
               <span class="avail-day-pill">${escapeHtml(s.day)}</span>
               <span class="avail-freq-pill">${escapeHtml(s.frequency)}</span>
