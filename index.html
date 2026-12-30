@@ -296,6 +296,9 @@
     let AVAILABILITY_SLOTS = [];
     let availFilter = 'all';
 
+    // Which availability frequency matches each visit frequency on the form
+    const FREQ_FOR_VISIT = { weekly: 'Weekly', fortnightly: 'Fortnightly', '4weekly': 'Four-weekly', oneoff: 'One-off' };
+
     const DAY_COLORS = { Monday:'#375182', Tuesday:'#316cd0', Wednesday:'#4f6863', Thursday:'#d97706', Friday:'#2a6e30' };
     const TIMES = {
       weekly: { special:30, other:15 },
@@ -687,6 +690,7 @@
       const grid = document.getElementById('availGrid');
       if (!grid || !AVAILABILITY_SLOTS) return;
       const estMins = calculateTime(rooms);
+      const selectedVisit = document.querySelector('input[name="visitType"]:checked').value;
       const list = availFilter === 'all' ? AVAILABILITY_SLOTS : AVAILABILITY_SLOTS.filter(s => s.frequency === availFilter);
       if (!list.length) {
         grid.innerHTML = '<div class="empty-state">No open slots match this filter right now.</div>';
@@ -697,8 +701,10 @@
         const durText = maxMins <= 120
           ? `2 hrs (starting at ${s.start})`
           : `From 2 hrs to ${fmtHrsText(maxMins)} (starting at ${s.start})`;
-        const fits = estMins > 0 && maxMins >= estMins;
-        const fitBadge = estMins > 0
+        // Only slots matching the selected visit frequency can turn green or get a fit message
+        const matchesFreq = s.frequency === FREQ_FOR_VISIT[selectedVisit];
+        const fits = matchesFreq && estMins > 0 && maxMins >= estMins;
+        const fitBadge = matchesFreq && estMins > 0
           ? (fits
               ? `<div class="avail-fit-badge avail-fit-yes">✓ Fits your ${formatTime(estMins)} clean</div>`
               : `<div class="avail-fit-badge avail-fit-no">Slightly too short (${fmtHrsText(maxMins)} max)</div>`)
