@@ -3,224 +3,122 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cleaning Time Calculator | Honeycomb</title>
+  <title>Cleaning Time Calculator & Availability | Honeycomb</title>
   <style>
-    :root {
-      --cream: #efeee6;
-      --navy: #375182;
-      --dark: #232529;
-      --sage: #a2b5b1;
-      --blue: #316cd0;
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: linear-gradient(135deg, var(--cream) 0%, #f5f4f0 100%);
-      color: var(--dark);
-      line-height: 1.6;
-      min-height: 100vh;
-      padding: 16px 16px 120px 16px;
-    }
-    .container { max-width: 1200px; margin: 0 auto; padding-bottom: 20px; }
-    .header {
-      display: grid;
-      grid-template-columns: 1fr 120px;
-      grid-template-rows: auto auto;
-      gap: 12px 20px;
-      margin-bottom: 20px;
-      align-items: start;
-    }
-    .header-content { grid-column: 1; grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: space-between; }
-    .header h1 { font-size: 28px; color: var(--navy); margin-bottom: 4px; font-weight: 700; line-height: 1.2; }
-    .header p { color: #666; font-size: 14px; margin: 0; }
-    .header-logo {
-      grid-column: 2; grid-row: 1 / 3;
-      width: 140px; height: 140px; flex-shrink: 0;
-      object-fit: contain; justify-self: end;
-    }
-    @media (max-width: 640px) {
-      .header { grid-template-columns: 1fr 140px; grid-template-rows: auto auto; gap: 12px; align-items: flex-start; }
-      .header-content { grid-column: 1; grid-row: 1 / 3; text-align: left; }
-      .header h1 { font-size: 22px; }
-      .header p { font-size: 12px; }
-      .header-logo { grid-column: 2; grid-row: 1 / 3; width: 140px; height: 140px; justify-self: end; }
-    }
-    .form-wrapper { background: white; border-radius: 16px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 24px; }
-    .form-section { margin-bottom: 24px; }
-    .form-section:last-child { margin-bottom: 0; }
-    .section-title { font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 12px; border-bottom: 2px solid var(--blue); padding-bottom: 6px; }
-    .visit-type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    @media (max-width: 640px) { .visit-type-grid { grid-template-columns: repeat(2, 1fr); } }
-    .visit-type-tile {
-      background: white; color: var(--navy); border-radius: 10px; padding: 12px;
-      position: relative; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s; overflow: hidden;
-      border: 3px solid transparent;
-      background-size: cover; background-repeat: no-repeat; background-position: center;
-    }
-    .visit-type-tile input[type="radio"] { display: none; }
-    .visit-type-tile input[type="radio"]:checked + .visit-type-content { font-weight: 700; }
-    .visit-type-tile:has(input:checked) { border-color: #4CAF50; box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.3), var(--shadow); }
-    .visit-type-tile:has(input:checked) .visit-type-content { background: rgba(76, 175, 80, 0.15); border: 2px solid #4CAF50; }
-    .visit-type-tile:hover { transform: translateY(-2px); }
-    .visit-type-content {
-      position: relative; z-index: 2; display: flex; flex-direction: column;
-      justify-content: center; align-items: center; height: 100%;
-      background: rgba(255, 255, 255, 0.85); padding: 12px; border-radius: 8px;
-    }
-    .visit-type-label {
-      font-weight: 600; font-size: 14px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 8px; color: var(--navy);
-    }
-    .options-section { display: flex; align-items: center; gap: 16px; }
-    .options-icon { width: 80px; height: 80px; object-fit: contain; flex-shrink: 0; }
-    .checkbox-item { display: flex; align-items: center; gap: 8px; }
-    .checkbox-item input[type="checkbox"] { cursor: pointer; width: 18px; height: 18px; accent-color: var(--blue); }
-    .checkbox-item label { cursor: pointer; font-weight: 500; font-size: 14px; }
-    .room-selector { margin-top: 12px; margin-bottom: 0; }
-    .room-selector select {
-      width: 100%; padding: 10px 12px; border: 2px solid var(--blue); border-radius: 8px;
-      font-size: 14px; font-weight: 500; cursor: pointer; background: white; color: var(--navy);
-    }
-    .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin-top: 12px; }
-    @media (max-width: 768px) { .room-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 480px) { .room-grid { grid-template-columns: repeat(2, 1fr); } }
-    .room-tile {
-      background: var(--blue); color: white; border-radius: 10px; padding: 12px; position: relative;
-      min-height: 120px; display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: var(--shadow); transition: transform 0.2s; overflow: hidden; cursor: move; opacity: 1;
-    }
-    .room-tile.dragging { opacity: 0.5; z-index: 1000; }
-    .room-tile-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-position: center; opacity: 1; z-index: 0; }
-    .room-tile-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: transparent; z-index: 1; }
-    .room-tile:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
-    .room-tile-content { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; }
-    .room-tile-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin: -12px -12px 8px -12px; width: calc(100% + 24px); padding: 6px 12px;
-      background: var(--blue); border-radius: 8px 8px 0 0;
-    }
-    .room-tile-name { font-weight: 600; font-size: 14px; flex: 1; color: white; }
-    .room-tile-footer {
-      background: rgba(49, 108, 208, 0.8); padding: 6px 8px; border-radius: 0 0 8px 8px;
-      font-size: 12px; font-weight: 700; text-align: center;
-      margin-left: -12px; margin-right: -12px; margin-bottom: -12px; margin-top: auto;
-    }
-    .room-tile-remove { background: #ef4444; color: white; border: none; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-size: 10px; font-weight: 600; flex-shrink: 0; }
-    .room-tile-remove:hover { background: #dc2626; }
-    .room-tile-controls { display: flex; flex-direction: column; gap: 6px; font-size: 12px; margin-top: auto; }
-    .room-tile-checkbox {
-      display: flex; align-items: flex-start; gap: 6px; border: 2px solid white; padding: 6px;
-      border-radius: 4px; background: rgba(49, 108, 208, 0.3);
-    }
-    .room-tile-checkbox input { cursor: pointer; width: 14px; height: 14px; accent-color: white; margin-top: 2px; flex-shrink: 0; }
-    .room-tile-checkbox label { cursor: pointer; font-size: 11px; line-height: 1.3; }
-    .room-tile-button {
-      background: rgba(49, 108, 208, 0.3); border: 2px solid white; color: white;
-      padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
-      cursor: pointer; transition: background 0.2s; text-align: center;
-    }
-    .room-tile-button:hover { background: rgba(49, 108, 208, 0.4); }
-    .room-tile-button.active { background: rgba(76, 175, 80, 0.4); border-color: #fff; }
-    .empty-state { text-align: center; padding: 20px; color: #999; font-size: 13px; background: #f9f8f6; border-radius: 8px; }
-    .collapsible-header { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 0; user-select: none; }
-    .collapsible-header:hover { opacity: 0.8; }
-    .collapsible-icon { display: inline-block; transition: transform 0.3s; font-size: 18px; }
-    .collapsible-icon.expanded { transform: rotate(180deg); }
-    .collapsible-icon.collapsed { transform: rotate(0deg); }
-    .collapsible-content { overflow: visible; max-height: 10000px; transition: max-height 0.3s ease; }
-    .collapsible-content.collapsed { max-height: 0; overflow: hidden; }
-    .schedule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    @media (max-width: 768px) { .schedule-grid { grid-template-columns: 1fr 1fr; gap: 10px; } }
-    @media (max-width: 480px) { .schedule-grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
-    .schedule-column { background: #f9f8f6; border-radius: 10px; padding: 10px; border: 2px dashed var(--sage); }
-    .schedule-title { font-weight: 600; color: var(--navy); margin-bottom: 6px; font-size: 12px; }
-    .schedule-time { background: var(--blue); color: white; padding: 8px; border-radius: 6px; font-weight: 600; text-align: center; margin-bottom: 10px; font-size: 14px; }
-    @media (max-width: 480px) {
-      .schedule-column { padding: 8px; }
-      .schedule-title { font-size: 11px; margin-bottom: 4px; }
-      .schedule-time { font-size: 12px; padding: 6px; margin-bottom: 8px; }
-    }
-    .schedule-rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (max-width: 768px) { .schedule-rooms-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 480px) { .schedule-rooms-grid { grid-template-columns: 1fr; } }
-    .schedule-room-tile-wrapper { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-    @media (max-width: 768px) { .schedule-room-tile-wrapper { flex-direction: row; gap: 8px; } }
-    .schedule-room-tile-main { flex: 1; }
-    .schedule-room-controls { display: flex; flex-direction: row; gap: 3px; min-width: auto; }
-    @media (max-width: 768px) { .schedule-room-controls { flex-direction: column; gap: 4px; min-width: 45px; } }
-    .schedule-room-tile-wrapper.dragging .schedule-room-tile-main { opacity: 0.5; }
-    .schedule-room-tile-footer {
-      background: rgba(49, 108, 208, 0.8); padding: 4px 6px; border-radius: 0 0 8px 8px;
-      font-size: 10px; font-weight: 700; text-align: center;
-      margin-left: -8px; margin-right: -8px; margin-bottom: -8px; margin-top: auto;
-    }
-    @media (max-width: 480px) { .schedule-room-tile-footer { font-size: 9px; padding: 3px 4px; margin-left: -6px; margin-right: -6px; margin-bottom: -6px; } }
-    .schedule-room-tile-bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-size: cover; background-position: center; opacity: 1; z-index: 0; }
-    .schedule-room-tile-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: transparent; z-index: 1; }
-    .schedule-room-tile-content { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; }
-    .schedule-room-name { font-weight: 600; font-size: 11px; margin-bottom: 4px; word-break: break-word; }
-    @media (max-width: 480px) { .schedule-room-name { font-size: 10px; margin-bottom: 2px; } }
-    .schedule-drop-zone { min-height: 100px; border: 2px dashed #ddd; border-radius: 8px; padding: 8px; background: rgba(49, 108, 208, 0.05); transition: background 0.2s; }
-    .schedule-drop-zone.drag-over { background: rgba(49, 108, 208, 0.15); border-color: var(--blue); }
-    @media (max-width: 480px) { .schedule-drop-zone { min-height: 80px; padding: 6px; } }
-    .schedule-exclude-section { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--sage); min-height: 120px; clear: both; width: 100%; box-sizing: border-box; }
-    .schedule-room-tile-main {
-      background: white; border-radius: 8px; padding: 8px; position: relative; min-height: 60px;
-      display: flex; flex-direction: column; justify-content: space-between; font-size: 11px;
-      overflow: hidden; cursor: move; flex: 1;
-    }
-    @media (max-width: 480px) { .schedule-room-tile-main { min-height: 50px; padding: 6px; } }
-    .schedule-control-btn {
-      background: rgba(49, 108, 208, 0.3); color: var(--dark); border: 1px solid var(--blue);
-      padding: 3px 5px; border-radius: 3px; cursor: pointer; font-size: 8px; font-weight: 600;
-      transition: background 0.2s; white-space: nowrap;
-    }
-    .schedule-control-btn:hover { background: rgba(49, 108, 208, 0.5); }
-    @media (max-width: 768px) { .schedule-control-btn { padding: 4px 6px; font-size: 9px; } }
-    .textarea-group { display: flex; flex-direction: column; gap: 6px; }
-    .textarea-group label { font-weight: 600; color: var(--navy); font-size: 14px; }
-    .textarea-group textarea {
-      width: 100%; min-height: 80px; padding: 10px; border: 2px solid #ddd; border-radius: 8px;
-      font-size: 13px; font-family: inherit; resize: vertical;
-    }
-    .form-field { display: flex; flex-direction: column; gap: 4px; }
-    .form-field label { font-weight: 600; color: var(--navy); font-size: 13px; }
-    .form-field input { padding: 10px; border: 2px solid #ddd; border-radius: 6px; font-size: 13px; font-family: inherit; }
-    .form-field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49, 108, 208, 0.1); }
-    .collapsible-section { background: #f9f8f6; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .collapsible-section-header { cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
-    .collapsible-section-header:hover { opacity: 0.8; }
-    .collapsible-section-icon { display: inline-block; transition: transform 0.3s; font-size: 20px; color: var(--navy); }
-    .collapsible-section-icon.expanded { transform: rotate(180deg); }
-    .collapsible-section-icon.collapsed { transform: rotate(0deg); }
-    .collapsible-section-content { overflow: hidden; max-height: 1000px; transition: max-height 0.3s ease; margin-top: 12px; }
-    .collapsible-section-content.collapsed { max-height: 0; margin-top: 0; }
-    .section-subtitle { font-size: 13px; color: #666; margin-bottom: 12px; font-weight: 500; }
-    .form-fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 640px) { .form-fields-grid { grid-template-columns: 1fr; } }
-    .summary {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: linear-gradient(135deg, var(--blue) 0%, #2856b8 100%);
-      color: white; padding: 16px; text-align: center;
-      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1); z-index: 100;
-    }
-    .summary-label { font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
-    .summary-time { font-size: 32px; font-weight: 700; line-height: 1; }
-    .summary-breakdown { font-size: 11px; margin-top: 6px; opacity: 0.85; }
-    .message {
-      padding: 16px; border-radius: 8px; margin-bottom: 16px; display: none;
-      font-size: 14px; font-weight: 600; animation: slideDown 0.3s ease-out;
-    }
-    @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-    .message.success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15); }
-    .message.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15); }
-    .message.show { display: block; }
-    .button-group { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
-    .btn { padding: 12px 28px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .btn-primary { background: var(--blue); color: white; }
-    .btn-primary:hover { background: #2856b8; box-shadow: var(--shadow); }
+    :root { --cream:#efeee6; --navy:#375182; --dark:#232529; --sage:#a2b5b1; --blue:#316cd0; --shadow:0 2px 8px rgba(0,0,0,0.08); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; background:linear-gradient(135deg,var(--cream) 0%,#f5f4f0 100%); color:var(--dark); line-height:1.6; min-height:100vh; padding:16px 16px 120px 16px; }
+    .container { max-width:1200px; margin:0 auto; }
+    .header { display:grid; grid-template-columns:1fr 120px; gap:12px 20px; margin-bottom:20px; align-items:start; }
+    .header-content { display:flex; flex-direction:column; }
+    .header h1 { font-size:28px; color:var(--navy); margin-bottom:4px; font-weight:700; line-height:1.2; }
+    .header p { color:#666; font-size:14px; margin:0; }
+    .header-logo { width:140px; height:140px; object-fit:contain; justify-self:end; }
+    @media (max-width:640px) { .header { grid-template-columns:1fr 140px; } .header h1 { font-size:22px; } .header p { font-size:12px; } }
+    .form-wrapper { background:white; border-radius:16px; padding:24px; box-shadow:var(--shadow); margin-bottom:24px; }
+    .form-section { margin-bottom:24px; }
+    .section-title { font-size:16px; font-weight:600; color:var(--navy); margin-bottom:12px; border-bottom:2px solid var(--blue); padding-bottom:6px; }
+    .visit-type-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    @media (max-width:640px) { .visit-type-grid { grid-template-columns:repeat(2,1fr); } }
+    .visit-type-tile { background:white; color:var(--navy); border-radius:10px; padding:12px; position:relative; aspect-ratio:1; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow); cursor:pointer; overflow:hidden; border:3px solid transparent; background-size:cover; background-position:center; }
+    .visit-type-tile input[type="radio"] { display:none; }
+    .visit-type-tile:has(input:checked) { border-color:#4CAF50; box-shadow:0 0 0 3px rgba(76,175,80,0.3), var(--shadow); }
+    .visit-type-content { position:relative; z-index:2; display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; background:rgba(255,255,255,0.85); padding:12px; border-radius:8px; }
+    .visit-type-tile:has(input:checked) .visit-type-content { background:rgba(76,175,80,0.15); border:2px solid #4CAF50; }
+    .visit-type-label { font-weight:600; font-size:14px; color:var(--navy); }
+    .options-section { display:flex; align-items:center; gap:16px; }
+    .options-icon { width:80px; height:80px; object-fit:contain; flex-shrink:0; }
+    .checkbox-item { display:flex; align-items:center; gap:8px; }
+    .checkbox-item input[type="checkbox"] { width:18px; height:18px; accent-color:var(--blue); cursor:pointer; }
+    .checkbox-item label { cursor:pointer; font-weight:500; font-size:14px; }
+    .room-selector { margin-top:12px; }
+    .room-selector select { width:100%; padding:10px 12px; border:2px solid var(--blue); border-radius:8px; font-size:14px; font-weight:500; background:white; color:var(--navy); }
+    .room-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; margin-top:12px; }
+    @media (max-width:480px) { .room-grid { grid-template-columns:repeat(2,1fr); } }
+    .room-tile { background:var(--blue); color:white; border-radius:10px; padding:12px; position:relative; min-height:120px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow); overflow:hidden; cursor:move; }
+    .room-tile.dragging { opacity:0.5; }
+    .room-tile-bg { position:absolute; inset:0; background-size:cover; background-position:center; z-index:0; }
+    .room-tile-overlay { position:absolute; inset:0; z-index:1; }
+    .room-tile-content { position:relative; z-index:2; display:flex; flex-direction:column; height:100%; }
+    .room-tile-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:-12px -12px 8px -12px; padding:6px 12px; background:var(--blue); border-radius:8px 8px 0 0; }
+    .room-tile-name { font-weight:600; font-size:14px; flex:1; }
+    .room-tile-footer { background:rgba(49,108,208,0.8); padding:6px 8px; border-radius:0 0 8px 8px; font-size:12px; font-weight:700; text-align:center; margin:auto -12px -12px -12px; }
+    .room-tile-remove { background:#ef4444; color:white; border:none; padding:2px 6px; border-radius:3px; cursor:pointer; font-size:10px; font-weight:600; }
+    .room-tile-controls { display:flex; flex-direction:column; gap:6px; font-size:12px; margin-top:auto; }
+    .room-tile-checkbox { display:flex; align-items:flex-start; gap:6px; border:2px solid white; padding:6px; border-radius:4px; background:rgba(49,108,208,0.3); }
+    .room-tile-checkbox input { width:14px; height:14px; accent-color:white; margin-top:2px; }
+    .room-tile-checkbox label { cursor:pointer; font-size:11px; line-height:1.3; }
+    .room-tile-button { background:rgba(49,108,208,0.3); border:2px solid white; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer; }
+    .room-tile-button.active { background:rgba(76,175,80,0.4); }
+    .empty-state { text-align:center; padding:20px; color:#999; font-size:13px; background:#f9f8f6; border-radius:8px; }
+    .collapsible-header { cursor:pointer; display:flex; align-items:center; gap:8px; padding:8px 0; user-select:none; }
+    .collapsible-icon { display:inline-block; transition:transform 0.3s; font-size:18px; }
+    .collapsible-icon.expanded { transform:rotate(180deg); }
+    .collapsible-content { overflow:visible; max-height:10000px; transition:max-height 0.3s ease; }
+    .collapsible-content.collapsed { max-height:0; overflow:hidden; }
+    .schedule-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+    .schedule-column { background:#f9f8f6; border-radius:10px; padding:10px; border:2px dashed var(--sage); }
+    .schedule-title { font-weight:600; color:var(--navy); margin-bottom:6px; font-size:12px; }
+    .schedule-time { background:var(--blue); color:white; padding:8px; border-radius:6px; font-weight:600; text-align:center; margin-bottom:10px; font-size:14px; }
+    .schedule-rooms-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    @media (max-width:480px) { .schedule-rooms-grid { grid-template-columns:1fr; } .schedule-grid { gap:8px; } }
+    .schedule-drop-zone { min-height:100px; border:2px dashed #ddd; border-radius:8px; padding:8px; background:rgba(49,108,208,0.05); }
+    .schedule-drop-zone.drag-over { background:rgba(49,108,208,0.15); border-color:var(--blue); }
+    .schedule-exclude-section { margin-top:16px; padding-top:16px; border-top:2px dashed var(--sage); }
+    .schedule-room-tile-wrapper { display:flex; flex-direction:column; gap:6px; }
+    .schedule-room-tile-main { background:white; border-radius:8px; padding:8px; position:relative; min-height:60px; display:flex; flex-direction:column; justify-content:space-between; font-size:11px; overflow:hidden; cursor:move; }
+    .schedule-room-tile-bg { position:absolute; inset:0; background-size:cover; background-position:center; z-index:0; }
+    .schedule-room-tile-overlay { position:absolute; inset:0; z-index:1; }
+    .schedule-room-tile-content { position:relative; z-index:2; }
+    .schedule-room-name { font-weight:600; font-size:11px; margin-bottom:4px; word-break:break-word; }
+    .schedule-room-tile-footer { background:rgba(49,108,208,0.8); color:white; padding:4px 6px; border-radius:0 0 8px 8px; font-size:10px; font-weight:700; text-align:center; margin:auto -8px -8px -8px; }
+    .schedule-room-controls { display:flex; gap:3px; flex-wrap:wrap; }
+    .schedule-control-btn { background:rgba(49,108,208,0.3); color:var(--dark); border:1px solid var(--blue); padding:4px 6px; border-radius:3px; cursor:pointer; font-size:9px; font-weight:600; white-space:nowrap; }
+    .textarea-group textarea { width:100%; min-height:80px; padding:10px; border:2px solid #ddd; border-radius:8px; font-size:13px; font-family:inherit; resize:vertical; }
+    .form-field { display:flex; flex-direction:column; gap:4px; }
+    .form-field label { font-weight:600; color:var(--navy); font-size:13px; }
+    .form-field input { padding:10px; border:2px solid #ddd; border-radius:6px; font-size:13px; font-family:inherit; }
+    .form-fields-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media (max-width:640px) { .form-fields-grid { grid-template-columns:1fr; } }
+    .collapsible-section { background:#f9f8f6; border-radius:12px; padding:16px; margin-bottom:16px; }
+    .collapsible-section-header { cursor:pointer; display:flex; align-items:center; gap:8px; user-select:none; }
+    .collapsible-section-icon { display:inline-block; transition:transform 0.3s; font-size:20px; color:var(--navy); }
+    .collapsible-section-icon.expanded { transform:rotate(180deg); }
+    .collapsible-section-content { margin-top:12px; }
+    .collapsible-section-content.collapsed { display:none; }
+    .section-subtitle { font-size:13px; color:#666; margin-bottom:12px; font-weight:500; }
+    .avail-section { background:#f9f8f6; border-radius:12px; padding:18px; margin-bottom:20px; border:1px solid #dde2e0; }
+    .avail-sub { font-size:12px; color:#666; margin-bottom:12px; }
+    .avail-filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .avail-chip { padding:7px 14px; border-radius:99px; border:1.5px solid #dde2e0; background:#fff; color:var(--dark); font-size:12px; font-weight:700; cursor:pointer; }
+    .avail-chip.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .avail-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+    @media (min-width:680px) { .avail-grid { grid-template-columns:1fr 1fr; } }
+    .avail-card { background:#fff; border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); border:1px solid #dde2e0; border-left:6px solid var(--day-color,#375182); display:flex; flex-direction:column; gap:7px; }
+    .avail-card.too-short { opacity:0.72; }
+    .avail-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .avail-day-pill { display:inline-block; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:800; text-transform:uppercase; color:#fff; background:var(--day-color,#375182); }
+    .avail-freq-pill { font-size:11px; font-weight:800; padding:3px 10px; border-radius:99px; background:#fef3c7; color:#92400e; }
+    .avail-staff { font-size:16px; font-weight:800; color:var(--navy); }
+    .avail-time { font-size:14px; font-weight:700; }
+    .avail-dur-badge { background:#eef2f9; color:var(--navy); padding:5px 10px; border-radius:8px; font-size:12px; font-weight:700; width:fit-content; }
+    .avail-fit-badge { padding:4px 9px; border-radius:7px; font-size:11px; font-weight:700; width:fit-content; }
+    .avail-fit-yes { background:#dcfce7; color:#166534; }
+    .avail-fit-no { background:#f1f5f9; color:#64748b; }
+    .avail-note { font-size:12px; color:#4f6863; font-style:italic; }
+    .avail-meta { font-size:12px; color:#555; border-top:1px solid #f0f0ec; padding-top:7px; }
+    .summary { position:fixed; bottom:0; left:0; right:0; background:linear-gradient(135deg,var(--blue) 0%,#2856b8 100%); color:white; padding:16px; text-align:center; z-index:100; }
+    .summary-label { font-size:12px; opacity:0.9; margin-bottom:4px; }
+    .summary-time { font-size:32px; font-weight:700; line-height:1; }
+    .summary-breakdown { font-size:11px; margin-top:6px; opacity:0.85; }
+    .message { padding:16px; border-radius:8px; margin-bottom:16px; display:none; font-size:14px; font-weight:600; }
+    .message.success { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+    .message.error { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+    .message.show { display:block; }
+    .button-group { display:flex; justify-content:center; margin-top:16px; }
+    .btn { padding:12px 28px; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--blue); color:white; }
+    .btn-danger { background:#ef4444; color:white; }
   </style>
 </head>
 <body>
@@ -230,8 +128,8 @@
         <h1>Honeycomb Cleaning Services Ltd Cleaning Time Calculator</h1>
         <p>Estimate how long your cleaning visit will take - this is only a rough guide as every house, every room and every person is different.<br>This site works best on a desktop but may be used on a mobile.<br>Click the Honeycomb logo to take you back to our website</p>
       </div>
-      <a href="https://www.honeycombcleaningservices.co.uk/" style="text-decoration: none;">
-        <img src="https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/power-ups/remove-background/435fe688-a498-44c3-864f-a5fbdea983c1/czM6Ly9zaW50cmEtYnJhaW5haS1tZWRpYS9hMjdhY2QzNy01NTU4LTQwN2EtOWZhMS0xY2I3ZGEyNTZiNWMvYzBlMDA2ODMtZmVhNi00MjQwLTg4NGMtNzAzNGExMTlmNjM2LUJyYW5kX0xvZ28" alt="Honeycomb Cleaning Services" class="header-logo" style="cursor: pointer;">
+      <a href="https://www.honeycombcleaningservices.co.uk/">
+        <img src="https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/power-ups/remove-background/435fe688-a498-44c3-864f-a5fbdea983c1/czM6Ly9zaW50cmEtYnJhaW5haS1tZWRpYS9hMjdhY2QzNy01NTU4LTQwN2EtOWZhMS0xY2I3ZGEyNTZiNWMvYzBlMDA2ODMtZmVhNi00MjQwLTg4NGMtNzAzNGExMTlmNjM2LUJyYW5kX0xvZ28" alt="Honeycomb Cleaning Services" class="header-logo">
       </a>
     </div>
 
@@ -239,19 +137,19 @@
       <div class="form-section">
         <div class="section-title">Visit Frequency</div>
         <div class="visit-type-grid">
-          <label class="visit-type-tile" style="background-image: url('https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/c621820b-bdc8-42fb-97e3-e2bb85ec4eff/image.png');">
+          <label class="visit-type-tile" style="background-image:url('https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/c621820b-bdc8-42fb-97e3-e2bb85ec4eff/image.png');">
             <input type="radio" name="visitType" value="weekly" checked>
             <div class="visit-type-content"><div class="visit-type-label">Weekly</div></div>
           </label>
-          <label class="visit-type-tile" style="background-image: url('https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/f8fed8cd-34ca-4804-bd16-269dc5e34690/image.png');">
+          <label class="visit-type-tile" style="background-image:url('https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/f8fed8cd-34ca-4804-bd16-269dc5e34690/image.png');">
             <input type="radio" name="visitType" value="fortnightly">
             <div class="visit-type-content"><div class="visit-type-label">Fortnightly</div></div>
           </label>
-          <label class="visit-type-tile" style="background-image: url('https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/06dd771a-c2f4-4990-8354-95cfbb23fe43/image.png');">
+          <label class="visit-type-tile" style="background-image:url('https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/06dd771a-c2f4-4990-8354-95cfbb23fe43/image.png');">
             <input type="radio" name="visitType" value="4weekly">
             <div class="visit-type-content"><div class="visit-type-label">4-Weekly</div></div>
           </label>
-          <label class="visit-type-tile" style="background-image: url('https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/8267b3a6-51a7-44af-9d05-9e7d742e02fc/image.png');">
+          <label class="visit-type-tile" style="background-image:url('https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/8267b3a6-51a7-44af-9d05-9e7d742e02fc/image.png');">
             <input type="radio" name="visitType" value="oneoff">
             <div class="visit-type-content"><div class="visit-type-label">One-Off</div></div>
           </label>
@@ -260,12 +158,10 @@
 
       <div class="form-section">
         <div class="section-title">Rooms</div>
-        <p style="font-size: 12px; color: #666; margin-bottom: 12px;">
+        <p style="font-size:12px; color:#666; margin-bottom:12px;">
           Below you can add and remove rooms to design a perfect cleaning schedule for your home. To get started we have added some rooms for you. You have the option to add or remove a room from the cleaning time and to add in bed changes. For a weekly cleaning visit we usually suggest that a Kitchen or Bathroom tend to take about 30 minutes and any other room tends to be half the time and be about 15 minutes. Of course every house is different but you can use this as a rough guide.
         </p>
-        <div class="room-grid" id="roomGrid">
-          <div class="empty-state">No rooms added yet. Select a room from the dropdown.</div>
-        </div>
+        <div class="room-grid" id="roomGrid"></div>
         <div class="room-selector">
           <select id="roomSelect">
             <option value="">Add a room...</option>
@@ -299,38 +195,34 @@
         </div>
       </div>
 
-      <div class="form-section" id="alternateScheduleSection" style="display: none;">
+      <div class="form-section" id="alternateScheduleSection">
         <div class="collapsible-header" onclick="toggleCollapsible(this)">
-          <span class="collapsible-icon collapsed">▲</span>
-          <div class="section-title" style="margin: 0; border: none; padding: 0;">Plan an alternating schedule</div>
+          <span class="collapsible-icon">▲</span>
+          <div class="section-title" style="margin:0; border:none; padding:0;">Plan an alternating schedule</div>
         </div>
         <div class="collapsible-content collapsed">
-          <p style="font-size: 12px; color: #666; margin: 12px 0;">
-            For clients who prefer different rooms on alternating weeks. Click the exclude button from a week to remove it and select the week (A or B) to add it back in.
+          <p style="font-size:12px; color:#666; margin:12px 0;">
+            For clients who prefer different rooms on alternating weeks. Use Exclude to move a room out of both weeks, then use ← A or → B to put it back in a week.
           </p>
           <div class="schedule-grid">
-            <div>
-              <div class="schedule-column">
-                <div class="schedule-title">Week A</div>
-                <div class="schedule-time" id="weekATime">0h 0m</div>
-                <div class="schedule-drop-zone" id="weekADropZone" ondragover="dragOverSchedule(event)" ondragleave="dragLeaveSchedule(event)" ondrop="dropToSchedule(event, 'A')">
-                  <div class="schedule-rooms-grid" id="weekARoomsList"></div>
-                </div>
+            <div class="schedule-column">
+              <div class="schedule-title">Week A</div>
+              <div class="schedule-time" id="weekATime">0h 0m</div>
+              <div class="schedule-drop-zone" id="weekADropZone" ondragover="dragOverSchedule(event)" ondragleave="dragLeaveSchedule(event)" ondrop="dropToSchedule(event,'A')">
+                <div class="schedule-rooms-grid" id="weekARoomsList"></div>
               </div>
             </div>
-            <div>
-              <div class="schedule-column">
-                <div class="schedule-title">Week B</div>
-                <div class="schedule-time" id="weekBTime">0h 0m</div>
-                <div class="schedule-drop-zone" id="weekBDropZone" ondragover="dragOverSchedule(event)" ondragleave="dragLeaveSchedule(event)" ondrop="dropToSchedule(event, 'B')">
-                  <div class="schedule-rooms-grid" id="weekBRoomsList"></div>
-                </div>
+            <div class="schedule-column">
+              <div class="schedule-title">Week B</div>
+              <div class="schedule-time" id="weekBTime">0h 0m</div>
+              <div class="schedule-drop-zone" id="weekBDropZone" ondragover="dragOverSchedule(event)" ondragleave="dragLeaveSchedule(event)" ondrop="dropToSchedule(event,'B')">
+                <div class="schedule-rooms-grid" id="weekBRoomsList"></div>
               </div>
             </div>
           </div>
           <div class="schedule-exclude-section">
-            <div class="schedule-title">Alternated between both weeks</div>
-            <div class="schedule-drop-zone" id="excludeDropZone" ondragover="dragOverSchedule(event)" ondragleave="dragLeaveSchedule(event)" ondrop="dropToSchedule(event, 'exclude')">
+            <div class="schedule-title">Excluded from both weeks</div>
+            <div class="schedule-drop-zone" id="excludeDropZone" ondragover="dragOverSchedule(event)" ondragleave="dragLeaveSchedule(event)" ondrop="dropToSchedule(event,'exclude')">
               <div class="schedule-rooms-grid" id="excludeRoomsList"></div>
             </div>
           </div>
@@ -340,25 +232,19 @@
       <div class="collapsible-section">
         <div class="collapsible-section-header" onclick="toggleCollapsibleSection(this)">
           <span class="collapsible-section-icon expanded">▲</span>
-          <div class="section-title" style="margin: 0; border: none; padding: 0;">Your information</div>
+          <div class="section-title" style="margin:0; border:none; padding:0;">Your information</div>
         </div>
         <div class="collapsible-section-content">
           <p class="section-subtitle">Include your information if you would like to submit this to Honeycomb Cleaning Services for use in a quote</p>
           <div class="form-fields-grid">
-            <div class="form-field">
-              <label for="name">Name</label>
-              <input type="text" id="name" placeholder="Your full name">
-            </div>
-            <div class="form-field">
-              <label for="email">Email</label>
-              <input type="email" id="email" placeholder="your@email.com">
-            </div>
+            <div class="form-field"><label for="name">Name</label><input type="text" id="name" placeholder="Your full name"></div>
+            <div class="form-field"><label for="email">Email</label><input type="email" id="email" placeholder="your@email.com"></div>
           </div>
-          <div class="form-field" style="margin-top: 10px;">
+          <div class="form-field" style="margin-top:10px;">
             <label for="contactNumber">Contact Number</label>
             <input type="tel" id="contactNumber" placeholder="07xxx xxx xxx">
           </div>
-          <div style="margin-top: 16px;">
+          <div style="margin-top:16px;">
             <div class="section-title">Additional Notes</div>
             <div class="textarea-group">
               <textarea id="notes" placeholder="Add any special requirements or notes about the cleaning... these will only be stored if you submit this information"></textarea>
@@ -366,13 +252,24 @@
           </div>
           <div class="message" id="message"></div>
           <div class="button-group">
-            <button class="btn btn-primary" type="button" onclick="submitForm()">Submit this information to Honeycomb</button>
+            <button class="btn btn-primary" type="button" id="submitBtn" onclick="submitForm()">Submit this information to Honeycomb</button>
           </div>
         </div>
       </div>
 
-      <div style="text-align: center; margin-top: 16px;">
-        <button class="btn" type="button" onclick="clearForm()" style="background: #ef4444; color: white;">Clear and restart</button>
+      <div class="avail-section" id="availabilitySection">
+        <div class="section-title">Matching Team Availability (Mon–Fri)</div>
+        <p class="avail-sub">View-only guide of our current open weekly &amp; fortnightly slots. Minimum booking is 2 hours, starting at the listed start time.</p>
+        <div class="avail-filters">
+          <button type="button" class="avail-chip active" onclick="setAvailFilter('all', this)">All Slots</button>
+          <button type="button" class="avail-chip" onclick="setAvailFilter('Weekly', this)">Weekly</button>
+          <button type="button" class="avail-chip" onclick="setAvailFilter('Fortnightly', this)">Fortnightly</button>
+        </div>
+        <div class="avail-grid" id="availGrid"><div class="empty-state">Loading current availability…</div></div>
+      </div>
+
+      <div style="text-align:center; margin-top:16px;">
+        <button class="btn btn-danger" type="button" onclick="clearForm()">Clear and restart</button>
       </div>
     </div>
   </div>
@@ -384,7 +281,7 @@
   </div>
 
   <script>
-    // Apps Script web app that saves submissions to the sheet and emails the team.
+    // Apps Script web app (deployed as "Anyone"). Same link as the calculator's submissions.
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_8FlbLK9bM051LOlzyUYga0XFgdVvNiEKoQYRDc-4-4KcTRNVywIpaRzYLfSSnvdv/exec';
 
     let rooms = [];
@@ -392,32 +289,35 @@
     let weekBSchedule = [];
     let excludeSchedule = [];
     let draggedRoom = null;
+    let draggedScheduleRoom = null;
+    let draggedFromWeek = null;
+    let AVAILABILITY_SLOTS = [];
+    let availFilter = 'all';
 
+    const DAY_COLORS = { Monday:'#375182', Tuesday:'#316cd0', Wednesday:'#4f6863', Thursday:'#d97706', Friday:'#2a6e30' };
     const TIMES = {
-      weekly: {special: 30, other: 15},
-      fortnightly: {special: 40, other: 20},
-      '4weekly': {special: 60, other: 30},
-      oneoff: {special: 2, other: 1, kitchen: 4}
+      weekly: { special:30, other:15 },
+      fortnightly: { special:40, other:20 },
+      '4weekly': { special:60, other:30 },
+      oneoff: { special:2, other:1, kitchen:4 }
     };
-
-    const SPECIAL_ROOMS = ['Kitchen', 'Bathroom', 'Wet Room', 'Ensuite'];
-
+    const SPECIAL_ROOMS = ['Kitchen','Bathroom','Wet Room','Ensuite'];
     const ROOM_IMAGES = {
-      'Kitchen': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/de7ca80b-a132-45a6-afd2-8f133875fe72/image.png',
-      'Bathroom': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/230322be-3482-46f4-90b4-b09a5ae19aa8/image.png',
-      'Wet Room': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/230322be-3482-46f4-90b4-b09a5ae19aa8/image.png',
-      'Ensuite': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/230322be-3482-46f4-90b4-b09a5ae19aa8/image.png',
-      'Bedroom': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/613846a8-9fc2-445d-8b5f-7535cf55827d/image.png',
-      'Living Room': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/679796ef-ba3f-4b7a-80df-4232c54c38bb/image.png',
-      'Hall Stairs Landing': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/ef8bb681-42a4-4460-9fa7-ece334473d87/image.png',
-      'Hall': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/ef8bb681-42a4-4460-9fa7-ece334473d87/image.png',
-      'Dining Room': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/f33f17ef-5873-475d-abe4-6322d1724b33/image.png',
-      'Conservatory': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/679796ef-ba3f-4b7a-80df-4232c54c38bb/image.png',
-      'Office': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/679796ef-ba3f-4b7a-80df-4232c54c38bb/image.png',
-      'Other': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/679796ef-ba3f-4b7a-80df-4232c54c38bb/image.png',
-      'Porch': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/2ac9e3e3-d770-4c19-9cd6-28ff4cb771c4/image.png',
-      'Utility': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/de7ca80b-a132-45a6-afd2-8f133875fe72/image.png',
-      'WC': 'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/e211fa9b-2793-4bab-ba6f-d3a6c62da2f8/image.png'
+      'Kitchen':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/de7ca80b-a132-45a6-afd2-8f133875fe72/image.png',
+      'Bathroom':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/230322be-3482-46f4-90b4-b09a5ae19aa8/image.png',
+      'Wet Room':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/230322be-3482-46f4-90b4-b09a5ae19aa8/image.png',
+      'Ensuite':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/230322be-3482-46f4-90b4-b09a5ae19aa8/image.png',
+      'Bedroom':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/613846a8-9fc2-445d-8b5f-7535cf55827d/image.png',
+      'Living Room':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/679796ef-ba3f-4b7a-80df-4232c54c38bb/image.png',
+      'Hall Stairs Landing':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/ef8bb681-42a4-4460-9fa7-ece334473d87/image.png',
+      'Hall':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/ef8bb681-42a4-4460-9fa7-ece334473d87/image.png',
+      'Dining Room':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/f33f17ef-5873-475d-abe4-6322d1724b33/image.png',
+      'Conservatory':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/679796ef-ba3f-4b7a-80df-4232c54c38bb/image.png',
+      'Office':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/679796ef-ba3f-4b7a-80df-4232c54c38bb/image.png',
+      'Other':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/679796ef-ba3f-4b7a-80df-4232c54c38bb/image.png',
+      'Porch':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/2ac9e3e3-d770-4c19-9cd6-28ff4cb771c4/image.png',
+      'Utility':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/de7ca80b-a132-45a6-afd2-8f133875fe72/image.png',
+      'WC':'https://eu.chat-img.sintra.ai/ecd66716-1b9d-4a75-a4fc-b97d410ba560/e211fa9b-2793-4bab-ba6f-d3a6c62da2f8/image.png'
     };
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -430,21 +330,17 @@
           weekBSchedule = data.weekBSchedule || [];
           excludeSchedule = data.excludeSchedule || [];
           document.querySelector(`input[value="${data.visitType}"]`).checked = true;
-          document.getElementById('pets').checked = data.pets;
+          document.getElementById('pets').checked = !!data.pets;
           document.getElementById('notes').value = data.notes || '';
           document.getElementById('name').value = data.name || '';
           document.getElementById('email').value = data.email || '';
           document.getElementById('contactNumber').value = data.contactNumber || '';
-        } catch(e) {}
+        } catch (e) {}
       } else {
         addDefaultRooms();
       }
-
       document.getElementById('roomSelect').value = '';
-
-      document.querySelectorAll('input[name="visitType"]').forEach(r => {
-        r.addEventListener('change', updateVisitType);
-      });
+      document.querySelectorAll('input[name="visitType"]').forEach(r => r.addEventListener('change', updateVisitType));
       document.getElementById('roomSelect').addEventListener('change', addRoom);
       document.getElementById('pets').addEventListener('change', updateTime);
 
@@ -455,28 +351,22 @@
       renderSchedule('B');
       renderExclude();
       updateTime();
+      loadAvailability();
     });
 
     function toggleCollapsible(header) {
-      const content = header.nextElementSibling;
-      const icon = header.querySelector('.collapsible-icon');
-      content.classList.toggle('collapsed');
-      icon.classList.toggle('collapsed');
-      icon.classList.toggle('expanded');
+      header.nextElementSibling.classList.toggle('collapsed');
+      header.querySelector('.collapsible-icon').classList.toggle('expanded');
     }
 
     function toggleCollapsibleSection(header) {
-      const content = header.nextElementSibling;
-      const icon = header.querySelector('.collapsible-section-icon');
-      content.classList.toggle('collapsed');
-      icon.classList.toggle('collapsed');
-      icon.classList.toggle('expanded');
+      header.nextElementSibling.classList.toggle('collapsed');
+      header.querySelector('.collapsible-section-icon').classList.toggle('expanded');
     }
 
     function updateVisitType() {
       const type = document.querySelector('input[name="visitType"]:checked').value;
-      document.getElementById('alternateScheduleSection').style.display =
-        (type !== 'oneoff') ? 'block' : 'none';
+      document.getElementById('alternateScheduleSection').style.display = type !== 'oneoff' ? 'block' : 'none';
       renderRooms();
       renderSchedule('A');
       renderSchedule('B');
@@ -488,23 +378,14 @@
       const select = document.getElementById('roomSelect');
       const room = select.value.trim();
       if (!room) return;
-
-      const id = Math.random().toString(36).substr(2, 9);
-      rooms.push({id, name: room, excluded: false, bedChange: false});
+      rooms.push({ id: Math.random().toString(36).substr(2, 9), name: room, excluded: false, bedChange: false });
       select.value = '';
-      renderRooms();
-      populateAlternateSchedule();
-      renderSchedule('A');
-      renderSchedule('B');
-      updateTime();
-      saveToStorage();
+      refreshAll();
     }
 
     function addDefaultRooms() {
-      const defaultRooms = ['Bedroom', 'Bedroom', 'Bedroom', 'Bathroom', 'Hall Stairs Landing', 'Kitchen', 'Living Room', 'Dining Room', 'Porch', 'WC'];
-      defaultRooms.forEach(roomName => {
-        const id = Math.random().toString(36).substr(2, 9);
-        rooms.push({id, name: roomName, excluded: false, bedChange: false});
+      ['Bedroom','Bedroom','Bedroom','Bathroom','Hall Stairs Landing','Kitchen','Living Room','Dining Room','Porch','WC'].forEach(name => {
+        rooms.push({ id: Math.random().toString(36).substr(2, 9), name, excluded: false, bedChange: false });
       });
       renderRooms();
       populateAlternateSchedule();
@@ -512,81 +393,69 @@
       saveToStorage();
     }
 
-    function removeRoom(id) {
-      rooms = rooms.filter(r => r.id !== id);
+    // Re-renders everything that depends on the room list
+    function refreshAll() {
       renderRooms();
       populateAlternateSchedule();
       renderSchedule('A');
       renderSchedule('B');
+      renderExclude();
       updateTime();
       saveToStorage();
+    }
+
+    function removeRoom(id) {
+      rooms = rooms.filter(r => r.id !== id);
+      refreshAll();
     }
 
     function toggleExclude(id) {
       const room = rooms.find(r => r.id === id);
       if (room) room.excluded = !room.excluded;
-      renderRooms();
-      populateAlternateSchedule();
-      renderSchedule('A');
-      renderSchedule('B');
-      updateTime();
-      saveToStorage();
+      refreshAll();
     }
 
     function toggleBedChange(id) {
       const room = rooms.find(r => r.id === id);
       if (room) room.bedChange = !room.bedChange;
-      renderRooms();
-      populateAlternateSchedule();
-      renderSchedule('A');
-      renderSchedule('B');
-      updateTime();
-      saveToStorage();
+      refreshAll();
+    }
+
+    function toggleCupboards(id) {
+      const room = rooms.find(r => r.id === id);
+      if (room) room.cupboards = !room.cupboards;
+      refreshAll();
     }
 
     function calculateRoomTime(room) {
       const visitType = document.querySelector('input[name="visitType"]:checked').value;
-      const isSpecial = SPECIAL_ROOMS.includes(room.name);
-      let baseMinutes = 0;
-
+      let baseMinutes;
       if (visitType === 'oneoff') {
-        if (room.name === 'Kitchen') {
-          baseMinutes = room.cupboards ? 360 : 240;
-        } else if (['Bathroom', 'Ensuite'].includes(room.name)) {
-          baseMinutes = 120;
-        } else {
-          baseMinutes = 60;
-        }
+        if (room.name === 'Kitchen') baseMinutes = room.cupboards ? 360 : 240;
+        else if (['Bathroom','Ensuite'].includes(room.name)) baseMinutes = 120;
+        else baseMinutes = 60;
       } else {
-        baseMinutes = isSpecial ? TIMES[visitType].special : TIMES[visitType].other;
+        baseMinutes = SPECIAL_ROOMS.includes(room.name) ? TIMES[visitType].special : TIMES[visitType].other;
       }
-
-      let totalTime = baseMinutes;
-      if (room.bedChange) totalTime += 5;
-      if (document.getElementById('pets').checked) totalTime *= 1.1;
-
-      return totalTime;
+      let total = baseMinutes;
+      if (room.bedChange) total += 5;
+      if (document.getElementById('pets').checked) total *= 1.1;
+      return total;
     }
 
     function renderRooms() {
       const grid = document.getElementById('roomGrid');
       const visitType = document.querySelector('input[name="visitType"]:checked').value;
-
       if (!rooms.length) {
         grid.innerHTML = '<div class="empty-state">No rooms added yet. Select a room from the dropdown.</div>';
         return;
       }
-
-      const sortedRooms = [...rooms].sort((a, b) => a.name.localeCompare(b.name));
-
-      grid.innerHTML = sortedRooms.map(room => {
-        const roomTime = calculateRoomTime(room);
-        const timeStr = room.excluded ? '(Excl.)' : formatTime(roomTime);
-        const bgImage = ROOM_IMAGES[room.name] || '';
-
+      grid.innerHTML = [...rooms].sort((a, b) => a.name.localeCompare(b.name)).map(room => {
+        const timeStr = room.excluded ? '(Excl.)' : formatTime(calculateRoomTime(room));
+        const bg = ROOM_IMAGES[room.name] || '';
         return `
-          <div class="room-tile" draggable="true" ondragstart="dragStart(event, '${room.id}')" ondragover="dragOver(event)" ondrop="dragDrop(event, '${room.id}')" ondragend="dragEnd()">
-            ${bgImage ? `<div class="room-tile-bg" style="background-image: url('${bgImage}');"></div>` : ''}
+          <div class="room-tile" draggable="true" ondragstart="dragStart(event,'${room.id}')" ondragover="dragOver(event)" ondrop="dragDrop(event,'${room.id}')" ondragend="dragEnd()">
+            ${bg ? `<div class="room-tile-bg" style="background-image:url('${bg}');"></div>` : ''}
             <div class="room-tile-overlay"></div>
             <div class="room-tile-content">
               <div class="room-tile-header">
@@ -603,189 +472,137 @@
               </div>
               <div class="room-tile-footer">${timeStr}</div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-    }
-
-    function toggleCupboards(id) {
-      const room = rooms.find(r => r.id === id);
-      if (room) room.cupboards = !room.cupboards;
-      renderRooms();
-      populateAlternateSchedule();
-      renderSchedule('A');
-      renderSchedule('B');
-      updateTime();
-      saveToStorage();
     }
 
     function dragStart(e, roomId) {
       draggedRoom = roomId;
-      e.target.closest('.room-tile').classList.add('dragging');
+      e.currentTarget.classList.add('dragging');
     }
-
-    function dragOver(e) {
-      e.preventDefault();
-    }
-
+    function dragOver(e) { e.preventDefault(); }
     function dragDrop(e, targetId) {
       e.preventDefault();
       if (!draggedRoom || draggedRoom === targetId) return;
-
-      const draggedIdx = rooms.findIndex(r => r.id === draggedRoom);
-      const targetIdx = rooms.findIndex(r => r.id === targetId);
-
-      [rooms[draggedIdx], rooms[targetIdx]] = [rooms[targetIdx], rooms[draggedIdx]];
-      renderRooms();
-      populateAlternateSchedule();
-      renderSchedule('A');
-      renderSchedule('B');
-      updateTime();
-      saveToStorage();
+      const a = rooms.findIndex(r => r.id === draggedRoom);
+      const b = rooms.findIndex(r => r.id === targetId);
+      [rooms[a], rooms[b]] = [rooms[b], rooms[a]];
+      refreshAll();
     }
-
     function dragEnd() {
       draggedRoom = null;
       document.querySelectorAll('.room-tile').forEach(t => t.classList.remove('dragging'));
     }
 
     function populateAlternateSchedule() {
-      weekASchedule = rooms.map((r, i) => ({id: i + '-a', name: r.name, roomId: r.id, excluded: r.excluded, bedChange: r.bedChange}));
-      weekBSchedule = rooms.map((r, i) => ({id: i + '-b', name: r.name, roomId: r.id, excluded: r.excluded, bedChange: r.bedChange}));
+      weekASchedule = rooms.map((r, i) => ({ id: i + '-a', name: r.name, roomId: r.id, excluded: r.excluded, bedChange: r.bedChange }));
+      weekBSchedule = rooms.map((r, i) => ({ id: i + '-b', name: r.name, roomId: r.id, excluded: r.excluded, bedChange: r.bedChange }));
     }
 
-    let draggedScheduleRoom = null;
-    let draggedFromWeek = null;
-
+    // Week A and Week B tiles only get an Exclude button
     function renderSchedule(week) {
       const schedule = week === 'A' ? weekASchedule : weekBSchedule;
       const container = document.getElementById(`week${week}RoomsList`);
-
       if (!schedule.length) {
-        container.innerHTML = '<div style="padding: 8px; font-size: 11px; color: #999; grid-column: 1/-1;">Drag rooms here or modify above</div>';
+        container.innerHTML = '<div style="padding:8px; font-size:11px; color:#999; grid-column:1/-1;">Drag rooms here or modify above</div>';
         return;
       }
-
       container.innerHTML = schedule.map(room => {
-        const roomTime = calculateScheduleRoomTime(room);
-        const timeStr = room.excluded ? '(Excl.)' : formatTime(roomTime);
-        const bgImage = ROOM_IMAGES[room.name] || '';
-
+        const timeStr = room.excluded ? '(Excl.)' : formatTime(calculateScheduleRoomTime(room));
+        const bg = ROOM_IMAGES[room.name] || '';
         return `
-          <div class="schedule-room-tile-wrapper" draggable="true" ondragstart="dragStartSchedule(event, '${room.id}', '${week}')" ondragend="dragEndSchedule()">
+          <div class="schedule-room-tile-wrapper" draggable="true" ondragstart="dragStartSchedule(event,'${room.id}','${week}')" ondragend="dragEndSchedule()">
             <div class="schedule-room-tile-main">
-              ${bgImage ? `<div class="schedule-room-tile-bg" style="background-image: url('${bgImage}');"></div>` : ''}
+              ${bg ? `<div class="schedule-room-tile-bg" style="background-image:url('${bg}');"></div>` : ''}
               <div class="schedule-room-tile-overlay"></div>
               <div class="schedule-room-tile-content">
                 <div class="schedule-room-name">${escapeHtml(room.name)}</div>
-                ${room.name === 'Bedroom' ? `<button class="room-tile-button ${room.bedChange ? 'active' : ''}" type="button" onclick="toggleScheduleBedChange('${week}', '${room.id}')" style="padding: 2px 4px; font-size: 9px;">Bed ${room.bedChange ? '✓' : ''}</button>` : ''}
+                ${room.name === 'Bedroom' ? `<button class="room-tile-button ${room.bedChange ? 'active' : ''}" type="button" onclick="toggleScheduleBedChange('${week}','${room.id}')" style="padding:2px 4px; font-size:9px;">Bed ${room.bedChange ? '✓' : ''}</button>` : ''}
               </div>
               <div class="schedule-room-tile-footer">${timeStr}</div>
             </div>
             <div class="schedule-room-controls">
-              <button class="schedule-control-btn" type="button" onclick="moveToScheduleWeek('${room.id}', 'exclude')">Exclude</button>
+              <button class="schedule-control-btn" type="button" onclick="moveToScheduleWeek('${room.id}','exclude')">Exclude</button>
             </div>
-          </div>
-        `;
+          </div>`;
+      }).join('');
+    }
+
+    // Excluded tiles get ← A and → B
+    function renderExclude() {
+      const container = document.getElementById('excludeRoomsList');
+      if (!excludeSchedule.length) {
+        container.innerHTML = '<div style="padding:8px; font-size:11px; color:#999; grid-column:1/-1;">Drag rooms here to exclude from both weeks</div>';
+        return;
+      }
+      container.innerHTML = excludeSchedule.map(room => {
+        const bg = ROOM_IMAGES[room.name] || '';
+        return `
+          <div class="schedule-room-tile-wrapper" draggable="true" ondragstart="dragStartSchedule(event,'${room.id}','exclude')" ondragend="dragEndSchedule()">
+            <div class="schedule-room-tile-main">
+              ${bg ? `<div class="schedule-room-tile-bg" style="background-image:url('${bg}');"></div>` : ''}
+              <div class="schedule-room-tile-overlay"></div>
+              <div class="schedule-room-tile-content">
+                <div class="schedule-room-name">${escapeHtml(room.name)}</div>
+              </div>
+            </div>
+            <div class="schedule-room-controls">
+              <button class="schedule-control-btn" type="button" onclick="moveToScheduleWeek('${room.id}','A')">← A</button>
+              <button class="schedule-control-btn" type="button" onclick="moveToScheduleWeek('${room.id}','B')">→ B</button>
+            </div>
+          </div>`;
       }).join('');
     }
 
     function dragStartSchedule(e, roomId, week) {
       draggedScheduleRoom = roomId;
       draggedFromWeek = week;
-      e.target.closest('.schedule-room-tile-wrapper').classList.add('dragging');
     }
-
     function dragOverSchedule(e) {
       e.preventDefault();
       e.currentTarget.classList.add('drag-over');
     }
-
-    function dragLeaveSchedule(e) {
-      e.currentTarget.classList.remove('drag-over');
-    }
-
-    function dropToSchedule(e, targetWeek) {
-      e.preventDefault();
-      e.currentTarget.classList.remove('drag-over');
-
-      if (!draggedScheduleRoom || !draggedFromWeek) return;
-
-      let sourceSchedule;
-      if (draggedFromWeek === 'A') sourceSchedule = weekASchedule;
-      else if (draggedFromWeek === 'B') sourceSchedule = weekBSchedule;
-      else if (draggedFromWeek === 'exclude') sourceSchedule = excludeSchedule;
-      else return;
-
-      const room = sourceSchedule.find(r => r.id === draggedScheduleRoom);
-      if (!room) return;
-
-      if (draggedFromWeek !== targetWeek) {
-        const idx = sourceSchedule.findIndex(r => r.id === draggedScheduleRoom);
-        if (idx >= 0) sourceSchedule.splice(idx, 1);
-      }
-
-      let targetSchedule;
-      if (targetWeek === 'A') targetSchedule = weekASchedule;
-      else if (targetWeek === 'B') targetSchedule = weekBSchedule;
-      else if (targetWeek === 'exclude') targetSchedule = excludeSchedule;
-      else return;
-
-      if (!targetSchedule.find(r => r.id === draggedScheduleRoom)) {
-        targetSchedule.push(room);
-      }
-
-      renderSchedule('A');
-      renderSchedule('B');
-      renderExclude();
-      updateTime();
-      saveToStorage();
-    }
-
+    function dragLeaveSchedule(e) { e.currentTarget.classList.remove('drag-over'); }
     function dragEndSchedule() {
       draggedScheduleRoom = null;
       draggedFromWeek = null;
       document.querySelectorAll('.schedule-drop-zone').forEach(z => z.classList.remove('drag-over'));
     }
 
-    function toggleScheduleBedChange(week, roomId) {
-      const schedule = week === 'A' ? weekASchedule : weekBSchedule;
-      const room = schedule.find(r => r.id === roomId);
-      if (room) {
-        room.bedChange = !room.bedChange;
-        renderSchedule(week);
-        updateTime();
-        saveToStorage();
-      }
+    function listFor(week) {
+      if (week === 'A') return weekASchedule;
+      if (week === 'B') return weekBSchedule;
+      return excludeSchedule;
     }
 
-    function moveToScheduleWeek(roomId, targetWeek) {
-      let currentSchedule = null;
+    function dropToSchedule(e, targetWeek) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (!draggedScheduleRoom || !draggedFromWeek) return;
+      moveToScheduleWeek(draggedScheduleRoom, targetWeek, draggedFromWeek);
+      dragEndSchedule();
+    }
 
-      if (weekASchedule.find(r => r.id === roomId)) {
-        currentSchedule = weekASchedule;
-      } else if (weekBSchedule.find(r => r.id === roomId)) {
-        currentSchedule = weekBSchedule;
-      } else if (excludeSchedule.find(r => r.id === roomId)) {
-        currentSchedule = excludeSchedule;
+    function toggleScheduleBedChange(week, roomId) {
+      const room = listFor(week).find(r => r.id === roomId);
+      if (room) room.bedChange = !room.bedChange;
+      renderSchedule(week);
+      updateTime();
+      saveToStorage();
+    }
+
+    // Moves a room tile between Week A, Week B and the excluded box
+    function moveToScheduleWeek(roomId, targetWeek, fromWeek) {
+      const sources = fromWeek ? [fromWeek] : ['A', 'B', 'exclude'];
+      let room = null;
+      for (const w of sources) {
+        const list = listFor(w);
+        const idx = list.findIndex(r => r.id === roomId);
+        if (idx >= 0) { room = list[idx]; list.splice(idx, 1); break; }
       }
-
-      if (!currentSchedule) return;
-
-      const room = currentSchedule.find(r => r.id === roomId);
       if (!room) return;
-
-      const idx = currentSchedule.findIndex(r => r.id === roomId);
-      if (idx >= 0) currentSchedule.splice(idx, 1);
-
-      if (targetWeek === 'A' && !weekASchedule.find(r => r.id === roomId)) {
-        weekASchedule.push(room);
-      } else if (targetWeek === 'B' && !weekBSchedule.find(r => r.id === roomId)) {
-        weekBSchedule.push(room);
-      } else if (targetWeek === 'exclude' && !excludeSchedule.find(r => r.id === roomId)) {
-        excludeSchedule.push(room);
-      }
-
+      const target = listFor(targetWeek);
+      if (!target.find(r => r.id === roomId)) target.push(room);
       renderSchedule('A');
       renderSchedule('B');
       renderExclude();
@@ -793,124 +610,143 @@
       saveToStorage();
     }
 
-    function renderExclude() {
-      const container = document.getElementById('excludeRoomsList');
-
-      if (!excludeSchedule.length) {
-        container.innerHTML = '<div style="padding: 8px; font-size: 11px; color: #999; grid-column: 1/-1;">Drag rooms here to exclude from both weeks</div>';
-        return;
-      }
-
-      container.innerHTML = excludeSchedule.map(room => {
-        const bgImage = ROOM_IMAGES[room.name] || '';
-
-        return `
-          <div class="schedule-room-tile-wrapper" draggable="true" ondragstart="dragStartSchedule(event, '${room.id}', 'exclude')" ondragend="dragEndSchedule()">
-            <div class="schedule-room-tile-main">
-              ${bgImage ? `<div class="schedule-room-tile-bg" style="background-image: url('${bgImage}');"></div>` : ''}
-              <div class="schedule-room-tile-overlay"></div>
-              <div class="schedule-room-tile-content">
-                <div class="schedule-room-name">${escapeHtml(room.name)}</div>
-              </div>
-            </div>
-            <div class="schedule-room-controls">
-              <button class="schedule-control-btn" type="button" onclick="moveToScheduleWeek('${room.id}', 'A')">← A</button>
-              <button class="schedule-control-btn" type="button" onclick="moveToScheduleWeek('${room.id}', 'B')">→ B</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
     function calculateScheduleRoomTime(room) {
       const visitType = document.querySelector('input[name="visitType"]:checked').value;
-      const isSpecial = SPECIAL_ROOMS.includes(room.name);
-      let baseMinutes = 0;
-
+      let baseMinutes;
       if (visitType === 'oneoff') {
-        if (room.name === 'Kitchen') {
-          baseMinutes = 240;
-        } else if (['Bathroom', 'Ensuite'].includes(room.name)) {
-          baseMinutes = 120;
-        } else {
-          baseMinutes = 60;
-        }
+        if (room.name === 'Kitchen') baseMinutes = 240;
+        else if (['Bathroom','Ensuite'].includes(room.name)) baseMinutes = 120;
+        else baseMinutes = 60;
       } else {
-        baseMinutes = isSpecial ? TIMES[visitType].special : TIMES[visitType].other;
+        baseMinutes = SPECIAL_ROOMS.includes(room.name) ? TIMES[visitType].special : TIMES[visitType].other;
       }
+      let total = baseMinutes;
+      if (room.bedChange) total += 5;
+      if (document.getElementById('pets').checked) total *= 1.1;
+      return total;
+    }
 
-      let totalTime = baseMinutes;
-      if (room.bedChange) totalTime += 5;
-      if (document.getElementById('pets').checked) totalTime *= 1.1;
-
-      return totalTime;
+    function calculateTime(list) {
+      return list.reduce((sum, room) => room.excluded ? sum : sum + calculateScheduleRoomTime(room), 0);
     }
 
     function updateTime() {
-      const mainTime = calculateTime(rooms);
-      const weekATime = calculateTime(weekASchedule);
-      const weekBTime = calculateTime(weekBSchedule);
-
-      document.getElementById('totalTime').textContent = formatTime(mainTime);
-      document.getElementById('weekATime').textContent = formatTime(weekATime);
-      document.getElementById('weekBTime').textContent = formatTime(weekBTime);
-
-      const breakdown = document.getElementById('pets').checked ? 'Includes: Some homes with pets may need +10% time due to fur' : '';
-      document.getElementById('timeBreakdown').textContent = breakdown;
-
+      document.getElementById('totalTime').textContent = formatTime(calculateTime(rooms));
+      document.getElementById('weekATime').textContent = formatTime(calculateTime(weekASchedule));
+      document.getElementById('weekBTime').textContent = formatTime(calculateTime(weekBSchedule));
+      document.getElementById('timeBreakdown').textContent =
+        document.getElementById('pets').checked ? 'Includes: Some homes with pets may need +10% time due to fur' : '';
+      renderAvailability();
       saveToStorage();
     }
 
-    function calculateTime(roomList) {
-      let totalTime = 0;
-      roomList.forEach(room => {
-        if (room.excluded) return;
-        totalTime += calculateScheduleRoomTime(room);
-      });
-      return totalTime;
-    }
-
     function formatTime(minutes) {
-      const hours = Math.floor(minutes / 60);
-      const mins = Math.round(minutes % 60);
-      if (hours === 0) return `${mins}m`;
-      if (mins === 0) return `${hours}h`;
-      return `${hours}h ${mins}m`;
+      const h = Math.floor(minutes / 60);
+      const m = Math.round(minutes % 60);
+      if (h === 0) return `${m}m`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m}m`;
     }
 
+    // ── Team availability (loaded from the Apps Script web app over plain HTTP) ──
+    async function loadAvailability() {
+      try {
+        const res = await fetch(SCRIPT_URL + '?action=availability');
+        const raw = await res.text();
+        AVAILABILITY_SLOTS = JSON.parse(raw || '[]');
+      } catch (e) {
+        AVAILABILITY_SLOTS = [];
+        document.getElementById('availGrid').innerHTML =
+          '<div class="empty-state">Unable to load live availability right now.</div>';
+        return;
+      }
+      renderAvailability();
+    }
+
+    function setAvailFilter(filter, btn) {
+      availFilter = filter;
+      document.querySelectorAll('.avail-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAvailability();
+    }
+
+    function slotDurationMinutes(start, end) {
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      return (eh * 60 + em) - (sh * 60 + sm);
+    }
+
+    function fmtHrsText(mins) {
+      const hrs = mins / 60;
+      return Number.isInteger(hrs) ? `${hrs} hrs` : `${hrs.toFixed(1).replace('.0', '')} hrs`;
+    }
+
+    function renderAvailability() {
+      const grid = document.getElementById('availGrid');
+      if (!grid || !AVAILABILITY_SLOTS) return;
+      const estMins = calculateTime(rooms);
+      const list = availFilter === 'all' ? AVAILABILITY_SLOTS : AVAILABILITY_SLOTS.filter(s => s.frequency === availFilter);
+      if (!list.length) {
+        grid.innerHTML = '<div class="empty-state">No open slots match this filter right now.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(s => {
+        const maxMins = slotDurationMinutes(s.start, s.end);
+        const durText = maxMins <= 120
+          ? `2 hrs (starting at ${s.start})`
+          : `From 2 hrs to ${fmtHrsText(maxMins)} (starting at ${s.start})`;
+        const fits = estMins > 0 && maxMins >= estMins;
+        const fitBadge = estMins > 0
+          ? (fits
+              ? `<div class="avail-fit-badge avail-fit-yes">✓ Fits your ${formatTime(estMins)} clean</div>`
+              : `<div class="avail-fit-badge avail-fit-no">Slightly too short (${fmtHrsText(maxMins)} max)</div>`)
+          : '';
+        const color = DAY_COLORS[s.day] || '#375182';
+        return `
+          <div class="avail-card ${estMins > 0 && !fits ? 'too-short' : ''}" style="--day-color:${color};">
+            <div class="avail-card-top">
+              <span class="avail-day-pill">${escapeHtml(s.day)}</span>
+              <span class="avail-freq-pill">${escapeHtml(s.frequency)}</span>
+            </div>
+            <div class="avail-staff">${escapeHtml(s.staff)}</div>
+            <div class="avail-time">${escapeHtml(s.start)} – ${escapeHtml(s.end)}</div>
+            <div class="avail-dur-badge">${durText}</div>
+            ${fitBadge}
+            ${s.note ? `<div class="avail-note">${escapeHtml(s.note)}</div>` : ''}
+            <div class="avail-meta">Available from: <strong>${escapeHtml(s.startDate)}</strong></div>
+          </div>`;
+      }).join('');
+    }
+
+    // ── Submission (plain POST, so it works from GitHub Pages) ──
     async function submitForm() {
       const name = document.getElementById('name').value.trim();
       const email = document.getElementById('email').value.trim();
       const contactNumber = document.getElementById('contactNumber').value.trim();
-
       if (!name || !email || !contactNumber) {
         showMessage('Please fill in all contact fields.', 'error');
         return;
       }
-
-      if (!rooms.length && !weekASchedule.length && !weekBSchedule.length) {
+      if (!rooms.length) {
         showMessage('Please add at least one room.', 'error');
         return;
       }
-
       const visitType = document.querySelector('input[name="visitType"]:checked').value;
-      const totalMinutes = calculateTime(rooms);
-
       const payload = {
         name, email, contactNumber, visitType,
-        rooms: rooms.map(r => ({name: r.name, excluded: r.excluded, bedChange: r.bedChange, cupboards: r.cupboards})),
-        totalMinutes,
+        rooms: rooms.map(r => ({ name: r.name, excluded: r.excluded, bedChange: r.bedChange, cupboards: r.cupboards })),
+        totalMinutes: calculateTime(rooms),
         pets: document.getElementById('pets').checked,
-        alternateSchedule: (visitType !== 'oneoff') ? {
+        alternateSchedule: visitType !== 'oneoff' ? {
           weekA: weekASchedule.map(r => r.name),
           weekB: weekBSchedule.map(r => r.name),
           exclude: excludeSchedule.map(r => r.name)
         } : [],
         notes: document.getElementById('notes').value.trim()
       };
-
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
       try {
-        // text/plain avoids a pre-flight check, which Apps Script cannot answer
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -918,13 +754,15 @@
         });
         const result = await res.json();
         if (result.success) {
-          showMessage('Thank you for submitting! We\'ve received your information and will be in touch soon to discuss your quote.', 'success');
+          showMessage("Thank you for submitting! We've received your information and will be in touch soon to discuss your quote.", 'success');
           clearStorage();
         } else {
           showMessage('Error submitting: ' + (result.message || 'please try again.'), 'error');
         }
       } catch (err) {
         showMessage('Error submitting: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -947,9 +785,7 @@
       }));
     }
 
-    function clearStorage() {
-      localStorage.removeItem('cleaningCalc');
-    }
+    function clearStorage() { localStorage.removeItem('cleaningCalc'); }
 
     function clearForm() {
       rooms = [];
@@ -963,19 +799,15 @@
       document.getElementById('email').value = '';
       document.getElementById('contactNumber').value = '';
       document.getElementById('roomSelect').value = '';
+      clearStorage();
       addDefaultRooms();
       updateVisitType();
-      renderRooms();
-      populateAlternateSchedule();
-      renderSchedule('A');
-      renderSchedule('B');
-      updateTime();
-      clearStorage();
     }
 
+    // Converts text to safe HTML (&, <, >, ", ')
     function escapeHtml(text) {
-      const map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'};
-      return text.replace(/[&<>"']/g, m => map[m]);
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return String(text == null ? '' : text).replace(/[&<>"']/g, m => map[m]);
     }
   </script>
 </body>
