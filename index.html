@@ -120,6 +120,19 @@
     .btn { padding:12px 28px; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
     .btn-primary { background:var(--blue); color:white; }
     .btn-danger { background:#ef4444; color:white; }
+    .room-tile { min-height:150px; display:flex; cursor:move; }
+    .room-tile-bg { position:absolute; inset:0; background-size:cover; background-position:center; z-index:0; }
+    .rt-content { position:relative; z-index:2; display:flex; flex-direction:column; justify-content:space-between; width:100%; min-height:150px; color:white; }
+    .rt-header { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 8px; background:rgba(49,108,208,0.9); }
+    .rt-name { font-weight:600; font-size:13px; line-height:1.2; }
+    .rt-extra { display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding:6px 8px 0 8px; }
+    .rt-btn { background:rgba(0,0,0,0.25); border:1px solid white; color:white; padding:3px 6px; border-radius:4px; font-size:11px; font-weight:600; cursor:pointer; }
+    .rt-btn.active { background:rgba(76,175,80,0.6); }
+    .rt-footer { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 8px; background:rgba(49,108,208,0.85); }
+    .rt-time { font-weight:700; font-size:13px; }
+    .rt-excl { display:flex; align-items:center; gap:4px; font-size:11px; cursor:pointer; background:rgba(255,255,255,0.2); padding:3px 6px; border-radius:4px; white-space:nowrap; }
+    .rt-excl input { width:14px; height:14px; accent-color:white; }
+    @media (max-width:480px) { .room-tile, .rt-content { min-height:130px; } .rt-name { font-size:12px; } .rt-time { font-size:12px; } .rt-excl { font-size:10px; } }
   </style>
 </head>
 <body>
@@ -456,26 +469,30 @@
         return;
       }
       grid.innerHTML = [...rooms].sort((a, b) => a.name.localeCompare(b.name)).map(room => {
-        const timeStr = room.excluded ? '(Excl.)' : formatTime(calculateRoomTime(room));
+        const timeStr = room.excluded ? 'Excluded' : formatTime(calculateRoomTime(room));
         const bg = ROOM_IMAGES[room.name] || '';
+        const extras = [];
+        if (room.name === 'Bedroom') {
+          extras.push(`<button class="rt-btn ${room.bedChange ? 'active' : ''}" type="button" onclick="toggleBedChange('${room.id}')">Bed change ${room.bedChange ? '✓' : ''}</button>`);
+        }
+        if (room.name === 'Kitchen' && visitType === 'oneoff') {
+          extras.push(`<button class="rt-btn ${room.cupboards ? 'active' : ''}" type="button" onclick="toggleCupboards('${room.id}')">Cupboards ${room.cupboards ? '✓' : ''}</button>`);
+        }
         return `
-          <div class="room-tile" draggable="true" ondragstart="dragStart(event,'${room.id}')" ondragover="dragOver(event)" ondrop="dragDrop(event,'${room.id}')" ondragend="dragEnd()">
-            ${bg ? `<div class="room-tile-bg" style="background-image:url('${bg}');"></div>` : ''}
-            <div class="room-tile-overlay"></div>
-            <div class="room-tile-content">
-              <div class="room-tile-header">
-                <div class="room-tile-name">${escapeHtml(room.name)}</div>
+          <div class="room-tile" draggable="true" ondragstart="dragStart(event, '${room.id}')" ondragover="dragOver(event)" ondrop="dragDrop(event, '${room.id}')" ondragend="dragEnd()">
+            ${bg ? `<div class="room-tile-bg" style="background-image: url('${bg}');"></div>` : ''}
+            <div class="rt-content">
+              <div class="rt-header">
+                <div class="rt-name">${escapeHtml(room.name)}</div>
                 <button class="room-tile-remove" type="button" onclick="removeRoom('${room.id}')">✕</button>
               </div>
-              <div class="room-tile-controls">
-                <div class="room-tile-checkbox">
-                  <input type="checkbox" id="exclude-${room.id}" ${room.excluded ? 'checked' : ''} onchange="toggleExclude('${room.id}')">
-                  <label for="exclude-${room.id}">Exclude from estimated cleaning time</label>
-                </div>
-                ${room.name === 'Bedroom' ? `<button class="room-tile-button ${room.bedChange ? 'active' : ''}" type="button" onclick="toggleBedChange('${room.id}')">Bed change ${room.bedChange ? '✓' : ''}</button>` : ''}
-                ${room.name === 'Kitchen' && visitType === 'oneoff' ? `<button class="room-tile-button ${room.cupboards ? 'active' : ''}" type="button" onclick="toggleCupboards('${room.id}')">Cupboards ${room.cupboards ? '✓' : ''}</button>` : ''}
+              <div class="rt-extra">${extras.join('')}</div>
+              <div class="rt-footer">
+                <span class="rt-time">${timeStr}</span>
+                <label class="rt-excl">
+                  <input type="checkbox" ${room.excluded ? 'checked' : ''} onchange="toggleExclude('${room.id}')"> Exclude
+                </label>
               </div>
-              <div class="room-tile-footer">${timeStr}</div>
             </div>
           </div>`;
       }).join('');
